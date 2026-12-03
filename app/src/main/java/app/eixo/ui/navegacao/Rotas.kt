@@ -10,6 +10,8 @@ object Rotas {
     const val LOGIN = "login"
     const val CATALOGO = "catalogo"
     const val CONTA = "conta"
+    /** Troca obrigatória da senha provisória, no primeiro acesso. */
+    const val TROCAR_SENHA = "trocar-senha"
 
     const val PAINEL = "painel"
 

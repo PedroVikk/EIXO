@@ -3,16 +3,20 @@ package app.eixo
 import app.eixo.dados.Carga
 import app.eixo.dados.Conversores
 import app.eixo.dados.DaoEixo
+import app.eixo.dados.Dados
 import app.eixo.dados.LoginFirebase
+import app.eixo.dados.Perfil
 import app.eixo.dados.RepositorioRoom
 import app.eixo.dados.ResultadoLogin
 import app.eixo.dados.Sessao
 import app.eixo.dados.TipoCarga
+import app.eixo.dados.Usuario
 import app.eixo.ui.telas.viagens.cidadeDe
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -92,6 +96,28 @@ class SessaoLocalTest {
 
     @Test fun inativoTemMensagemPropria() =
         assertEquals(ResultadoLogin.AcessoInativo, entrar("1005", Sessao.SENHA_DEMO))
+
+    @Test fun senhaProvisoriaExigeTrocaEDepoisValeANova() {
+        Dados.usuarios.salvar(
+            Usuario("t1", "Teste", "7001", Perfil.MOTORISTA, senha = "Prov2345", trocarSenha = true),
+        )
+        try {
+            val primeiro = entrar("7001", "Prov2345")
+            assertTrue(primeiro is ResultadoLogin.Sucesso && primeiro.usuario.trocarSenha)
+
+            var trocou: String? = "não respondeu"
+            Sessao.trocarSenha("NovaSenha9") { trocou = it }
+            assertNull(trocou)
+            assertFalse(Sessao.usuario.value!!.trocarSenha)
+            Sessao.sair()
+
+            assertEquals(ResultadoLogin.CredenciaisInvalidas, entrar("7001", "Prov2345"))
+            val depois = entrar("7001", "NovaSenha9")
+            assertTrue(depois is ResultadoLogin.Sucesso && !depois.usuario.trocarSenha)
+        } finally {
+            Dados.usuarios.remover("t1")
+        }
+    }
 }
 
 class FormatoLoginECidadeTest {

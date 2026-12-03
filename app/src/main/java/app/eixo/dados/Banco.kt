@@ -88,7 +88,7 @@ class Conversores {
 
 @Database(
     entities = [Usuario::class, Caminhao::class, Carga::class, Viagem::class, Abastecimento::class],
-    version = 2,
+    version = 3,
     exportSchema = false,
 )
 @TypeConverters(Conversores::class)
@@ -112,6 +112,14 @@ abstract class EixoBanco : RoomDatabase() {
             }
         }
 
+        /** v3: troca obrigatória da senha provisória. Quem já tinha provisória também precisa trocar. */
+        private val MIGRACAO_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE usuarios ADD COLUMN trocar_senha INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("UPDATE usuarios SET trocar_senha = 1 WHERE senha IS NOT NULL")
+            }
+        }
+
         fun abrir(context: Context): EixoBanco {
             lateinit var banco: EixoBanco
             banco = Room.databaseBuilder(context, EixoBanco::class.java, "eixo.db")
@@ -120,7 +128,7 @@ abstract class EixoBanco : RoomDatabase() {
                         banco.acabouDeSerCriado = true
                     }
                 })
-                .addMigrations(MIGRACAO_1_2)
+                .addMigrations(MIGRACAO_1_2, MIGRACAO_2_3)
                 .build()
             return banco
         }

@@ -1,5 +1,6 @@
 package app.eixo.dados
 
+import androidx.room.ColumnInfo
 import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.PrimaryKey
@@ -42,6 +43,8 @@ data class Usuario(
     @Embedded(prefix = "motorista_") val motorista: DadosMotorista? = null,
     /** Senha definida no cadastro (provisória). `null` = senha de demonstração. */
     val senha: String? = null,
+    /** true enquanto a senha for a provisória: o próximo login abre a troca obrigatória. */
+    @ColumnInfo(name = "trocar_senha", defaultValue = "0") val trocarSenha: Boolean = false,
 )
 
 /** Caminhões vêm prontos nesta versão — não há tela de cadastro de caminhão no escopo. */

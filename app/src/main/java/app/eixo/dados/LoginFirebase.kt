@@ -51,6 +51,20 @@ internal class LoginFirebase private constructor(private val auth: FirebaseAuth)
         }
     }
 
+    /** Troca a senha de quem acabou de entrar (a sessão é recente, então o Firebase aceita). */
+    fun trocarSenha(nova: String, aoTerminar: (Resposta) -> Unit) {
+        val conta = auth.currentUser ?: return aoTerminar(Resposta.Falhou)
+        conta.updatePassword(nova).addOnCompleteListener { tarefa ->
+            aoTerminar(
+                when {
+                    tarefa.isSuccessful -> Resposta.Aceito
+                    tarefa.exception is FirebaseNetworkException -> Resposta.SemConexao
+                    else -> Resposta.Falhou
+                },
+            )
+        }
+    }
+
     fun sair() = auth.signOut()
 
     companion object {

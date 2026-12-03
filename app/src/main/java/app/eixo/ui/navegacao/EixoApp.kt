@@ -25,6 +25,7 @@ import app.eixo.ui.componentes.ItemBarra
 import app.eixo.ui.design.EixoTema
 import app.eixo.ui.telas.acesso.ContaTela
 import app.eixo.ui.telas.acesso.LoginTela
+import app.eixo.ui.telas.acesso.TrocarSenhaTela
 import app.eixo.ui.telas.cargas.CargaFormTela
 import app.eixo.ui.telas.cargas.CargasTela
 import app.eixo.ui.telas.combustivel.AbastecimentoFormTela
@@ -91,9 +92,18 @@ fun EixoApp() {
             composable(Rotas.LOGIN) {
                 LoginTela(
                     aoEntrar = { u ->
-                        nav.navigate(Rotas.inicioDe(u.perfil)) { popUpTo(Rotas.LOGIN) { inclusive = true } }
+                        val destino = if (u.trocarSenha) Rotas.TROCAR_SENHA else Rotas.inicioDe(u.perfil)
+                        nav.navigate(destino) { popUpTo(Rotas.LOGIN) { inclusive = true } }
                     },
                     aoAbrirCatalogo = { nav.navigate(Rotas.CATALOGO) },
+                )
+            }
+            composable(Rotas.TROCAR_SENHA) {
+                TrocarSenhaTela(
+                    aoConcluir = { u ->
+                        nav.navigate(Rotas.inicioDe(u.perfil)) { popUpTo(Rotas.TROCAR_SENHA) { inclusive = true } }
+                    },
+                    aoSair = sair,
                 )
             }
             composable(Rotas.CATALOGO) { CatalogoTela(aoVoltar = voltar) }

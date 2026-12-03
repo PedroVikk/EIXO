@@ -306,6 +306,7 @@ fun UsuarioFormTela(usuarioId: String?, aoVoltar: () -> Unit, aoCadastrado: (Str
                 ativo = ativo,
                 motorista = dadosMotorista,
                 senha = if (existente == null) gerarSenhaProvisoria() else existente.senha,
+                trocarSenha = existente?.trocarSenha ?: true,
             ),
         )
         if (existente == null) aoCadastrado(id) else aoVoltar()

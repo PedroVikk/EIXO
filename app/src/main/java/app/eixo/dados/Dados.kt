@@ -200,6 +200,29 @@ object Sessao {
         return ResultadoLogin.Sucesso(usuario)
     }
 
+    /**
+     * Troca obrigatória da senha provisória, logo após o login. [aoTerminar] recebe null quando
+     * deu certo ou a mensagem de erro. Com Firebase, a senha nova vale lá e não fica guardada no
+     * aparelho; sem ele, é guardada no banco local, que é quem confere o login.
+     */
+    fun trocarSenha(nova: String, aoTerminar: (String?) -> Unit) {
+        val logado = atual.value ?: return aoTerminar("Sua sessão expirou. Entre de novo.")
+        fun concluir() {
+            val atualizado = logado.copy(senha = if (usaFirebase) null else nova, trocarSenha = false)
+            Dados.usuarios.salvar(atualizado)
+            atual.value = atualizado
+            aoTerminar(null)
+        }
+        val auth = firebase ?: return concluir()
+        auth.trocarSenha(nova) { resposta ->
+            when (resposta) {
+                LoginFirebase.Resposta.Aceito -> concluir()
+                LoginFirebase.Resposta.SemConexao -> aoTerminar("Sem conexão com a internet. Confira a rede e tente de novo.")
+                else -> aoTerminar("Não foi possível trocar a senha agora. Tente de novo em instantes.")
+            }
+        }
+    }
+
     /** Atalho da demonstração: entra com o primeiro usuário ativo do perfil e a senha padrão. */
     fun entrarComo(perfil: Perfil, aoTerminar: (ResultadoLogin) -> Unit) {
         val usuario = Dados.usuarios.itens.value.firstOrNull { it.perfil == perfil && it.ativo }
