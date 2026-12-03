@@ -1,5 +1,5 @@
 """
-Gera as telas do Eixo (versão faculdade) em SVG, prontas para importar no Figma.
+Gera as telas do Eixo em SVG, prontas para importar no Figma.
 
 No Figma: arraste os arquivos .svg para o canvas. Cada um vira um grupo com camadas
 nomeadas (cabecalho, campo-descricao, botao-salvar...). Texto continua texto editável,

@@ -40,6 +40,8 @@ data class Usuario(
     val ativo: Boolean = true,
     /** Colunas `motorista_*` na mesma tabela; ficam nulas para administrador. */
     @Embedded(prefix = "motorista_") val motorista: DadosMotorista? = null,
+    /** Senha definida no cadastro (provisória). `null` = senha de demonstração. */
+    val senha: String? = null,
 )
 
 /** Caminhões vêm prontos nesta versão — não há tela de cadastro de caminhão no escopo. */

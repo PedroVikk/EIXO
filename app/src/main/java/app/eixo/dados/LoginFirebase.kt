@@ -14,14 +14,15 @@ import com.google.firebase.auth.FirebaseAuthInvalidUserException
  * (1001 → 1001@eixo.app). Perfil e situação continuam no banco local — o Firebase só confere a senha.
  *
  * Conta que existe no app mas ainda não no Firebase é criada no primeiro acesso com a senha
- * inicial (Sessao.SENHA_DEMO). Assim os dados de exemplo e as pessoas cadastradas pelo
+ * inicial: a provisória gerada no cadastro ou, sem ela, Sessao.SENHA_DEMO. Assim os dados de exemplo e as pessoas cadastradas pelo
  * administrador entram sem ninguém precisar criar usuário no console.
  */
 internal class LoginFirebase private constructor(private val auth: FirebaseAuth) {
 
     enum class Resposta { Aceito, Recusado, SemConexao, Falhou }
 
-    fun entrar(email: String, senha: String, aoTerminar: (Resposta) -> Unit) {
+    /** [senhaInicial] é a senha com que a conta nasce no Firebase, se ainda não existir lá. */
+    fun entrar(email: String, senha: String, senhaInicial: String, aoTerminar: (Resposta) -> Unit) {
         auth.signInWithEmailAndPassword(email, senha).addOnCompleteListener { tarefa ->
             val erro = tarefa.exception
             when {
@@ -29,7 +30,7 @@ internal class LoginFirebase private constructor(private val auth: FirebaseAuth)
                 erro is FirebaseNetworkException -> aoTerminar(Resposta.SemConexao)
                 // Com a proteção contra enumeração de e-mails (padrão em projetos novos), conta
                 // inexistente e senha errada voltam o mesmo erro; tentar criar a conta desempata.
-                senha == Sessao.SENHA_DEMO &&
+                senha == senhaInicial &&
                     (erro is FirebaseAuthInvalidCredentialsException || erro is FirebaseAuthInvalidUserException) ->
                     criarConta(email, senha, aoTerminar)
                 erro is FirebaseAuthInvalidCredentialsException || erro is FirebaseAuthInvalidUserException ->

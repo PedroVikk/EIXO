@@ -30,6 +30,7 @@ import app.eixo.ui.telas.cargas.CargasTela
 import app.eixo.ui.telas.combustivel.AbastecimentoFormTela
 import app.eixo.ui.telas.combustivel.AbastecimentosTela
 import app.eixo.ui.telas.painel.PainelTela
+import app.eixo.ui.telas.usuarios.SenhaProvisoriaTela
 import app.eixo.ui.telas.usuarios.UsuarioFormTela
 import app.eixo.ui.telas.usuarios.UsuariosTela
 import app.eixo.ui.telas.viagens.ViagemDetalheTela
@@ -108,7 +109,16 @@ fun EixoApp() {
                 UsuariosTela(barra = barra, aoNovo = { nav.navigate(Rotas.usuarioForm()) }, aoAbrir = { nav.navigate(Rotas.usuarioForm(it)) })
             }
             composable(Rotas.USUARIO_FORM, listOf(argumentoIdOpcional)) { entrada ->
-                UsuarioFormTela(usuarioId = entrada.arguments?.getString("id"), aoVoltar = voltar)
+                UsuarioFormTela(
+                    usuarioId = entrada.arguments?.getString("id"),
+                    aoVoltar = voltar,
+                    aoCadastrado = { id ->
+                        nav.navigate(Rotas.senhaProvisoria(id)) { popUpTo(Rotas.USUARIOS) }
+                    },
+                )
+            }
+            composable(Rotas.SENHA_PROVISORIA, listOf(navArgument("id") { type = NavType.StringType })) { entrada ->
+                SenhaProvisoriaTela(usuarioId = entrada.arguments?.getString("id").orEmpty(), aoConcluir = voltar)
             }
 
             composable(Rotas.CARGAS) {
