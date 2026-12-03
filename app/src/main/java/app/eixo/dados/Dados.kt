@@ -148,8 +148,8 @@ sealed interface ResultadoLogin {
  * Sessão de quem está usando o app. Admin entra pelo e-mail; motorista, pela matrícula.
  *
  * Com o Firebase configurado (google-services.json em app/), a senha é conferida no
- * Firebase Authentication — ver LoginFirebase. Sem ele, qualquer usuário cadastrado entra
- * com a senha [SENHA_DEMO].
+ * Firebase Authentication — ver LoginFirebase. Sem ele, quem tem senha provisória entra
+ * com ela; os demais usam [SENHA_DEMO].
  */
 object Sessao {
     const val SENHA_DEMO = "123456"
@@ -172,8 +172,10 @@ object Sessao {
         val auth = firebase
         when {
             encontrado == null -> aoTerminar(ResultadoLogin.CredenciaisInvalidas)
-            auth == null -> aoTerminar(if (senha == SENHA_DEMO) liberar(encontrado) else ResultadoLogin.CredenciaisInvalidas)
-            else -> auth.entrar(LoginFirebase.emailDe(encontrado.login), senha) { resposta ->
+            auth == null -> aoTerminar(
+                if (senha == (encontrado.senha ?: SENHA_DEMO)) liberar(encontrado) else ResultadoLogin.CredenciaisInvalidas,
+            )
+            else -> auth.entrar(LoginFirebase.emailDe(encontrado.login), senha, encontrado.senha ?: SENHA_DEMO) { resposta ->
                 aoTerminar(
                     when (resposta) {
                         LoginFirebase.Resposta.Aceito -> liberar(encontrado)

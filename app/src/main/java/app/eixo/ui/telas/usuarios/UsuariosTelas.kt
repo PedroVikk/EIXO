@@ -207,7 +207,7 @@ fun UsuariosTela(
  * Só para motorista: CPF, CNH, categoria, validade da CNH (EixoCampoData), telefone.
  */
 @Composable
-fun UsuarioFormTela(usuarioId: String?, aoVoltar: () -> Unit) {
+fun UsuarioFormTela(usuarioId: String?, aoVoltar: () -> Unit, aoCadastrado: (String) -> Unit = { aoVoltar() }) {
     val usuarios by Dados.usuarios.itens.collectAsState()
     val viagens by Dados.viagens.itens.collectAsState()
     val abastecimentos by Dados.abastecimentos.itens.collectAsState()
@@ -296,17 +296,19 @@ fun UsuarioFormTela(usuarioId: String?, aoVoltar: () -> Unit) {
             null
         }
 
+        val id = existente?.id ?: Dados.usuarios.novoId()
         Dados.usuarios.salvar(
             Usuario(
-                id = existente?.id ?: Dados.usuarios.novoId(),
+                id = id,
                 nome = nome.trim(),
                 login = loginLimpo,
                 perfil = perfil,
                 ativo = ativo,
                 motorista = dadosMotorista,
+                senha = if (existente == null) gerarSenhaProvisoria() else existente.senha,
             ),
         )
-        aoVoltar()
+        if (existente == null) aoCadastrado(id) else aoVoltar()
     }
 
     EixoTela(

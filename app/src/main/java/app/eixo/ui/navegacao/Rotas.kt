@@ -17,6 +17,9 @@ object Rotas {
     const val USUARIO_FORM = "usuario?id={id}"
     fun usuarioForm(id: String? = null) = if (id == null) "usuario" else "usuario?id=$id"
 
+    const val SENHA_PROVISORIA = "usuario/senha/{id}"
+    fun senhaProvisoria(id: String) = "usuario/senha/$id"
+
     const val CARGAS = "cargas"
     const val CARGA_FORM = "carga?id={id}"
     fun cargaForm(id: String? = null) = if (id == null) "carga" else "carga?id=$id"

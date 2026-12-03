@@ -15,6 +15,7 @@ if (file("google-services.json").exists()) {
 android {
     namespace = "app.eixo"
     compileSdk = 36
+    buildToolsVersion = "36.0.0"
 
     defaultConfig {
         applicationId = "app.eixo.faculdade"

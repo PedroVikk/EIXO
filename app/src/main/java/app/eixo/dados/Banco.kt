@@ -9,6 +9,7 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverter
 import androidx.room.TypeConverters
 import androidx.room.Upsert
+import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -87,7 +88,7 @@ class Conversores {
 
 @Database(
     entities = [Usuario::class, Caminhao::class, Carga::class, Viagem::class, Abastecimento::class],
-    version = 1,
+    version = 2,
     exportSchema = false,
 )
 @TypeConverters(Conversores::class)
@@ -104,6 +105,13 @@ abstract class EixoBanco : RoomDatabase() {
         private set
 
     companion object {
+        /** v2: senha provisória definida no cadastro de pessoas. */
+        private val MIGRACAO_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE usuarios ADD COLUMN senha TEXT")
+            }
+        }
+
         fun abrir(context: Context): EixoBanco {
             lateinit var banco: EixoBanco
             banco = Room.databaseBuilder(context, EixoBanco::class.java, "eixo.db")
@@ -112,6 +120,7 @@ abstract class EixoBanco : RoomDatabase() {
                         banco.acabouDeSerCriado = true
                     }
                 })
+                .addMigrations(MIGRACAO_1_2)
                 .build()
             return banco
         }
